@@ -23,10 +23,10 @@ Name/Property | Datatype | Description
 `parent_answer_value` | `int` | Answer value to the parent question `1` = `Yes`, `0` = `No`, `-1` = (`I don't know`) or (`Field doesn't know`)
 `entry_id` | `int` | Entry ID
 `entry_name` | `string` | Name of the entry
-`poll_id` | `poll_id` | Poll ID of the poll the entry answers
-`poll_name` | `poll_name` | Name of the poll the entry answers
+`poll_id` | `int` | Poll ID of the poll the entry answers
+`poll_name` | `string` | Name of the poll the entry answers
 `year_from` | `int` | Year from which the answer applies from
-`year_to` | `int` | Year from which the answer applies to 
+`year_to` | `int` | Year until which the answer applies
 `branching_question` | `string` | Segment of people to which the answer applies. Either `Non-elite (common populace)`, `Elite` or `Religious Specialists`
 `region_id` | `int` | Region ID of the region corresponding to the answer
 `expert_id` | `int` | Expert ID of the Expert who authored the answer
@@ -35,7 +35,7 @@ Name/Property | Datatype | Description
 `editor_name` | `string` | Name of the Editor who oversaw the answer creation
 `date_published` | `string` | Date answer was published in the format YYYY-MM-DD HH:MM:SS.mmm &plusmn;HHMM
 `date_created` | `string` | Date answer was created in the format YYYY-MM-DD HH:MM:SS.mmm &plusmn;HHMM
-`date_modified` | `string` | Date answer was last modified in the format YYYYY-MM-DD HH:MM:SS.mmm &plusmn;HHMM
+`date_modified` | `string` | Date answer was last modified in the format YYYY-MM-DD HH:MM:SS.mmm &plusmn;HHMM
 
 ## <a name="table-entry_datacsv"></a>Table [entry_data.csv](./entry_data.csv)
 
@@ -63,7 +63,28 @@ data_source | `string` | Source of the Data. This is either `Database of Religio
 
 ## <a name="table-region_datacsv"></a>Table [region_data.csv](./region_data.csv)
 
-This table lists region information. The `gis_region` column contains the raw multipolyogons. Regions are assigned a unique `world_region` based on the closest world region by country overlap.
+This table lists region information, with one row per region and region tag. Each region is assigned the `world_region` with the largest share of its land area; a region that touches no land gets the world region of the nearest land, and a region without a polygon is assigned by hand (see `process_data/3_world_regions.py`). The world region can differ from the region tags: e.g., *Ancient Mediterranean* is tagged *Europe* but has most of its land in Africa (43%). The shares in all world regions are in [region_detailed.csv](#table-region_detailedcsv).
+
+Use `region_id` to link a world region to an entry (`entry_data.csv`) or to an answer (`answerset.csv`, where an answer can have its own region).
+
+### Variables
+
+Name/Property | Datatype | Description
+ --- | --- | --- 
+`region_id` | `int` | Region ID. Together with `region_tag_id` this identifies a row
+`region_name` | `string` | Region name
+`region_description` | `string` | Description of the Region
+`region_tag_id` | `float` | ID of the associated region tag 
+`region_tag_name` | `string` | Name of the associated region tag
+`parent_tag_id` | `float` |ID of the parent of the region tag. This is missing if `region_tag_id` has no parent. 
+`path` | `string` | Full path of the tag in the tagging hierarchy, in the format of `entrytag_name`[`entrytag_id`]->`entrytag_name`
+`world_region` | `string` | World region with the largest share of the region's land. One of 10 world regions, adapted from UNESCO World Heritage Sites (https://worldmapper.org/maps/unesco-total-sites-2017/)
+`world_region_share` | `float` | Share of the region's land in `world_region` (0-1). 1 for regions placed by nearest land; missing for regions without a polygon
+`gis_region` | `string` | MULTIPOLYGON of the region, as drawn in the DRH
+
+## <a name="table-region_detailedcsv"></a>Table [region_detailed.csv](./region_detailed.csv)
+
+This table has one row per region, with the share of the region's land in each of the 10 world regions, e.g. to treat regions that span several world regions as mixtures. It also has a fixed version of the polygon.
 
 ### Variables
 
@@ -71,13 +92,14 @@ Name/Property | Datatype | Description
  --- | --- | --- 
 `region_id` | `int` | Region ID. This is the Primary key
 `region_name` | `string` | Region name
-`region_description` | `string` | Description of the Region
-`region_tag_id` | `float` | ID of the associated region tag 
-`region_tag_name` | `string` | Name of the associated region tag
-`parent_tag_id` | `float` |ID of the parent of the region tag. This is missing if `region_tag_id` has no parent. 
-`path` | `string` | Full path of the tag in the tagging hierarchy, in the format of `entrytag_name`[`entrytag_id`]->`entrytag_name`
-`world_region` | `string` | The world regions associated with the region. These 11 world regions were selected from UNESCO World Hertigage Sites (https://worldmapper.org/maps/unesco-total-sites-2017/)
-`gis_region` | `string` | MULTIPOLYGON of the region
+`world_region` | `string` | As in `region_data.csv`
+`world_region_share` | `float` | As in `region_data.csv`
+`method` | `string` | How the world region was assigned: `area` (largest land area), `nearest_land` (the polygon touches no land), `manual` (no polygon; assigned by hand) or `none` (no polygon; no world region)
+`land_km2` | `float` | Land area inside the polygon, in km² (0 for `nearest_land`)
+`share_africa`, `share_central_eurasia`, `share_east_asia`, `share_europe`, `share_north_america`, `share_oceania_australia`, `share_south_america`, `share_south_asia`, `share_southeast_asia`, `share_southwest_asia` | `float` | Share of the region's land in each world region (0-1, summing to 1). Missing for regions without a polygon
+`geometry_fix` | `string` | Fixes applied to the polygon: `none`, `repaired` (an invalid polygon, e.g. with a self-crossing outline, was repaired), `crossed_180` (a polygon drawn the long way round across the 180th meridian was read the short way) or `crossed_180+repaired`
+`gis_region` | `string` | MULTIPOLYGON of the region, as drawn in the DRH (as in `region_data.csv`)
+`gis_region_fixed` | `string` | MULTIPOLYGON with the fixes applied (longitudes within -180 to 180). The same as `gis_region` where `geometry_fix` is `none`
 
 ## <a name="table-entity_tagscsv"></a>Table [entity_tags.csv](./entity_tags.csv)
 
@@ -87,7 +109,7 @@ This table lists entity tags. Tags are hierarchically structured (see the `entry
 
 Name/Property | Datatype | Description
  --- | --- | --- 
-`entry_id` | `int` | Entry ID. This is the Primary key
+`entry_id` | `int` | Entry ID
 `entrytag_id` | `int` | ID of the associated entry tag 
 `entrytag_name` | `string` | Name of the associated entry tag
 `entrytag_level` | `int` | The level in the tagging hierarchy of the `entrytag_id` 
@@ -107,7 +129,7 @@ Name/Property | Datatype | Description
 `poll_name` | `string` | Poll name of the poll associated with the `question_id`
 
 
-## <a name="table-literacy_recode.csv"></a>Table [literacy_recode.csv](./questionrelation.csv)
+## <a name="table-literacy_recodecsv"></a>Table [literacy_recode.csv](./literacy_recode.csv)
 
 Editorially recoded values for **Written Language** answers for the **Religious Group (v5)** and **Religious Group (v6)** polls. Specifically, the table codes cases where we believe that either a *No* answer, or a *missing answer* should be *Yes* for the following questions: 
 * Is a non-religion-specific written language available to the group's adherents through an institution(s) other than the religious group in question?
@@ -117,14 +139,14 @@ Editorially recoded values for **Written Language** answers for the **Religious 
 
 Name/Property | Datatype | Description
  --- | --- | --- 
-`entry_id` | `int` | Entry ID. This is the Primary key
+`entry_id` | `int` | Entry ID
 `entry_name` | `string` | Name of the entry
 `question_id` | `int` | Standardised question ID
 `question_name` | `string` | Standardised question name
 `answer` | `string` | Recoded answer `Yes`
 `answer_value` | `int` | Recoded answer value `1`
 
-## <a name="table-social_complexity_recode.csv"></a>Table [social_complexity_recode.csv](./questionrelation.csv)
+## <a name="table-social_complexity_recodecsv"></a>Table [social_complexity_recode.csv](./social_complexity_recode.csv)
 
 Editorially recoded values for **Social Complexity** answers for the **Religious Group** and **Religious Text** polls. 
 * Society of religious group that produced the text is best characterized as 
@@ -143,7 +165,7 @@ Name/Property | Datatype | Description
 
 ## Other Answer Value Coding
 
-The answer value coding of catergorical questions without `Yes`, `No`, `Field doesn't know` and `I don't know` answers.
+The answer value coding of categorical questions without `Yes`, `No`, `Field doesn't know` and `I don't know` answers.
 
 **Nature of religious group [please select one]:**
 
