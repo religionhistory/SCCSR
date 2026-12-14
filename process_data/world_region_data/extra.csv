@@ -1,0 +1,26 @@
+GU_A3,name,world_region,reason
+KOS,Kosovo,Europe,Balkans; table has a KOS row but Natural Earth gives Kosovo no ISO_A3_EH code
+SOL,Somaliland,Africa,part of Somalia (Africa)
+CYN,N. Cyprus,Europe,same as Cyprus in the table
+CNM,Cyprus U.N. Buffer Zone,Europe,same as Cyprus in the table
+WSB,Akrotiri,Europe,UK base on Cyprus; same as Cyprus in the table
+ESB,Dhekelia,Europe,UK base on Cyprus; same as Cyprus in the table
+NSV,Svalbard Is.,Europe,Norway (Europe); the table has no SJM row
+NLY,Caribbean Netherlands,North America,"Caribbean; countries.csv listed it under NLD (the code of the Netherlands), so that row was removed"
+TKL,Tokelau,Oceania-Australia,Pacific (Polynesia)
+TUV,Tuvalu,Oceania-Australia,Pacific (Polynesia)
+CXR,Christmas I.,Southeast Asia,"south of Java (Australian territory, so Oceania-Australia is the alternative)"
+CCK,Cocos Is.,Southeast Asia,"Indian Ocean, Cocos Malay population (Australian territory, so Oceania-Australia is the alternative)"
+KNZ,Korean DMZ (north),East Asia,between North and South Korea
+KNX,Korean DMZ (south),East Asia,between North and South Korea
+KAS,Siachen Glacier,South Asia,disputed between India and Pakistan (both South Asia)
+BRT,Bir Tawil,Africa,between Egypt and Sudan (both Africa)
+USG,USNB Guantanamo Bay,North America,on Cuba
+SPI,Southern Patagonian Ice Field,South America,between Argentina and Chile
+BJN,Bajo Nuevo Bank,North America,Caribbean reef
+SER,Serranilla Bank,North America,Caribbean reef
+PGA,Spratly Is.,Southeast Asia,South China Sea near the Philippines and Malaysia
+SCR,Scarborough Reef,Southeast Asia,South China Sea off the Philippines
+PFA,Paracel Is.,Southeast Asia,"South China Sea between Vietnam and Hainan (East Asia is the alternative)"
+ATA,Antarctica,,deliberately none: no population; otherwise it would take a large share of global polygons
+BVT,Bouvet I.,,deliberately none: uninhabited South Atlantic island

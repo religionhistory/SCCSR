@@ -27,20 +27,12 @@ ENV PATH="/opt/venv/bin:$PATH"
 # 4) Upgrade pip
 RUN pip install --upgrade pip
 
-# 5) **Pin** numpy<2, then install PyGEOS + others
-#    This ensures PyGEOS compiles against Numpy 1.x
-RUN pip install "numpy<2"
+# 5) Python packages (shapely 2 is needed for the world-region steps)
 RUN pip install \
     pandas \
     geopandas \
-    shapely \
-    networkx \
-    pygeos
-
-# 6) Install R packages
-RUN install2.r --error --skipinstalled \
-    rnaturalearth \
-    rnaturalearthdata
+    "shapely>=2" \
+    networkx
 
 WORKDIR /app
 COPY . /app

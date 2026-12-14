@@ -98,6 +98,8 @@ rm -f data_clean/answerset.csv \
       data_clean/entry_data.csv \
       data_clean/literacy_recode.csv \
       data_clean/questionrelation.csv \
+      data_clean/region_data.csv \
+      data_clean/region_detailed.csv \
       data_clean/social_complexity_recode.csv
 
 echo "=== Done! Your clean data is in data_clean/drh_tables.zip ==="
