@@ -56,3 +56,4 @@ The DRH is housed at the University of British Columbia, and has been funded by 
 - **Version 4 (not yet released, planned January 2027):**
   - World regions are now assigned by the largest land area (not the number of countries touched), on a more detailed map. This fixes regions in France and Norway, regions that touch no land, and polygons that cross the 180th meridian.
   - New column `world_region_share` in `region_data.csv`, and new table `region_detailed.csv`.
+  - `data_raw/drh_tables.zip` is now refreshed on every run (it was still the 2024-06-23 export). Its `entity_tags.csv` and `region_data.csv` now hold published entries only, like the other tables.

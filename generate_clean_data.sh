@@ -7,7 +7,7 @@
 #   - Restores the given .tar dump into that DB.
 #   - Exports raw CSVs from that DB into data_raw/ using .sql queries in data_dump/.
 #   - Runs the cleaning pipeline in process_data/ to create final data_clean/*.csv.
-#   - Zips everything into data_clean/drh_tables.zip.
+#   - Zips everything into data_clean/drh_tables.zip, and the raw CSVs into data_raw/drh_tables.zip.
 #
 # Prerequisites (inside this container):
 #   - Postgres client (pg_restore, psql)
@@ -81,6 +81,12 @@ echo "=== Zipping final CSVs to data_clean/drh_tables.zip ==="
 cd data_clean
 chmod +x zip_files.sh
 ./zip_files.sh
+cd ..
+
+# 8b) Zip the raw CSVs to data_raw/drh_tables.zip, so analyses can be reproduced from data_raw/
+echo "=== Zipping raw CSVs to data_raw/drh_tables.zip ==="
+cd data_raw
+bash zip_files.sh
 cd ..
 
 # 9) Delete the generated CSVs in data_raw

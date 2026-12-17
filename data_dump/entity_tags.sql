@@ -9,6 +9,14 @@ SELECT
 FROM
     polls_entity_tags petg
 JOIN
-    polls_entitytag pet ON petg.entrytag_id = pet.id	
+    polls_entitytag pet ON petg.entrytag_id = pet.id
+WHERE
+    petg.entry_id IN (
+        SELECT pe.id
+        FROM public.polls_entity pe
+        JOIN public.polls_poll pp ON pe.poll_id = pp.id
+        WHERE pe.id IN (SELECT entry_id FROM public.polls_pollprogress WHERE published != 0)
+            AND pp.name != 'Polity'
+    )
 ORDER BY
     petg.entry_id;
